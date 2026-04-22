@@ -1,0 +1,1877 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CloudSim — Cenário 8 · Transportadora · Nuvem Híbrida</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c14;
+    --bg2: #0f1120;
+    --card: rgba(255,255,255,0.045);
+    --card-border: rgba(255,255,255,0.09);
+    --card-hover: rgba(255,255,255,0.07);
+    --text: #c8cad6;
+    --text-head: #f0f2ff;
+    --text-dim: #6b6e80;
+    --primary: #4f8ef7;
+    --primary-glow: rgba(79,142,247,0.25);
+    --teal: #22d3a5;
+    --teal-glow: rgba(34,211,165,0.2);
+    --amber: #f5a623;
+    --amber-glow: rgba(245,166,35,0.2);
+    --red: #f04e5e;
+    --red-glow: rgba(240,78,94,0.2);
+    --violet: #9b87f5;
+    --violet-glow: rgba(155,135,245,0.2);
+    --iaas: #22d3a5;
+    --paas: #4f8ef7;
+    --saas: #f5a623;
+    --security: #f04e5e;
+    --legacy: #7a7a8a;
+    --radius: 14px;
+    --radius-sm: 8px;
+    --nav-h: 76px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -20%, rgba(79,142,247,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 80% 80%, rgba(34,211,165,0.06) 0%, transparent 50%);
+  }
+
+  /* ── HEADER ── */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    min-height: 70px;
+    background: rgba(10,12,20,0.92);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--card-border);
+    overflow: visible;
+  }
+
+  .logo-wrap { display: flex; align-items: center; gap: 12px; }
+  .logo-pulse {
+    width: 10px; height: 10px;
+    background: var(--teal);
+    border-radius: 50%;
+    box-shadow: 0 0 12px var(--teal);
+    animation: pulse 2.4s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%,100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.4); opacity: 0.6; }
+  }
+  .logo-title { font-size: 18px; font-weight: 700; color: var(--text-head); letter-spacing: 0.5px; }
+  .logo-title span { color: var(--teal); }
+  .logo-sub { font-size: 13px; color: var(--text-dim); margin-top: 1px; }
+
+  .header-badge {
+    font-size: 13px; font-weight: 500;
+    padding: 6px 16px;
+    border-radius: 20px;
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    color: var(--primary);
+  }
+
+  /* ── TAB NAV (no header) ── */
+  .tab-nav {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 3px;
+  }
+
+  .tab-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 16px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-dim);
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 24px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+  }
+  .tab-btn:hover { color: var(--text); background: var(--card); border-color: var(--card-border); }
+  .tab-btn.active {
+    color: var(--text-head);
+    background: rgba(79,142,247,0.12);
+    border-color: rgba(79,142,247,0.3);
+  }
+  .tab-icon { font-size: 15px; }
+
+  /* ── MAIN CONTENT ── */
+  .main-wrap { max-width: 1150px; margin: 0 auto; padding: 24px 24px 60px; }
+  .screen { display: none; animation: fadeIn 0.3s ease; }
+  .screen.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .card:hover { border-color: rgba(255,255,255,0.14); }
+  .card-h {
+    padding: 16px 22px;
+    border-bottom: 1px solid var(--card-border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-head);
+  }
+  .card-b { padding: 20px 22px; }
+
+  /* ── GRIDS ── */
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+  .row4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; }
+  .mb14 { margin-bottom: 14px; }
+  .mb20 { margin-bottom: 20px; }
+
+  /* ── STAT CARDS ── */
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius);
+    padding: 18px;
+    text-align: center;
+  }
+  .stat-v { font-size: 32px; font-weight: 700; margin-bottom: 6px; }
+  .stat-l { font-size: 14px; color: var(--text-dim); }
+
+  /* ── PILL ── */
+  .pill {
+    font-size: 12px; font-weight: 600;
+    padding: 4px 12px;
+    border-radius: 20px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    flex-shrink: 0;
+  }
+  .pill-blue { background: rgba(79,142,247,0.2); color: #7cb4ff; }
+  .pill-teal { background: rgba(34,211,165,0.15); color: var(--teal); }
+  .pill-amber { background: rgba(245,166,35,0.15); color: var(--amber); }
+  .pill-red { background: rgba(240,78,94,0.15); color: var(--red); }
+  .pill-violet { background: rgba(155,135,245,0.15); color: var(--violet); }
+  .pill-dim { background: rgba(255,255,255,0.06); color: var(--text-dim); }
+
+  /* ── INFO CHIPS ── */
+  .chip {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    text-align: center;
+    flex: 1;
+  }
+  .chip strong { display: block; font-size: 16px; font-weight: 600; color: var(--text-head); margin-bottom: 3px; }
+  .chip span { font-size: 13px; color: var(--text-dim); }
+  .chip-row { display: flex; gap: 10px; }
+
+  /* ── BODY TEXT ── */
+  .body-text { font-size: 16px; color: var(--text); line-height: 1.7; }
+  .body-text strong { color: var(--text-head); font-weight: 600; }
+
+  /* ── QUOTE BOX ── */
+  .quote-box {
+    border-left: 3px solid var(--primary);
+    padding: 10px 14px;
+    background: rgba(79,142,247,0.06);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    font-size: 14px;
+    color: var(--text);
+    line-height: 1.6;
+    margin-top: 12px;
+  }
+
+  /* ── REQUIREMENTS ── */
+  .req-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--card-border);
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  .req-item:last-child { border-bottom: none; }
+  .req-item:hover { opacity: 0.85; }
+  .req-code {
+    font-size: 12px; font-weight: 700;
+    padding: 5px 13px;
+    border-radius: 20px;
+    flex-shrink: 0;
+    margin-top: 1px;
+    letter-spacing: 0.5px;
+  }
+  .req-main { flex: 1; }
+  .req-name { font-size: 16px; font-weight: 500; color: var(--text-head); line-height: 1.4; }
+  .req-arch { font-size: 13px; color: var(--text-dim); margin-top: 3px; }
+  .req-arrow { font-size: 13px; color: var(--text-dim); transition: transform 0.2s; flex-shrink: 0; margin-top: 4px; }
+  .req-arrow.open { transform: rotate(90deg); }
+  .req-detail {
+    display: none;
+    padding: 14px 16px;
+    background: rgba(255,255,255,0.03);
+    border-radius: var(--radius-sm);
+    margin: 8px 0 4px;
+    font-size: 15px;
+    color: var(--text);
+    line-height: 1.65;
+    border: 1px solid var(--card-border);
+  }
+  .req-detail.open { display: block; }
+  .req-detail strong { color: var(--text-head); font-weight: 600; }
+
+  /* ── MODEL CARDS ── */
+  .model-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+  .model-card {
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius);
+    padding: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: var(--card);
+  }
+  .model-card:hover { border-color: rgba(255,255,255,0.18); }
+  .model-card.chosen { background: rgba(34,211,165,0.08); border-color: rgba(34,211,165,0.4); }
+  .model-card.discarded { background: rgba(240,78,94,0.04); border-color: rgba(240,78,94,0.2); }
+  .model-tag { font-size: 12px; font-weight: 700; letter-spacing: 0.6px; margin-bottom: 5px; text-transform: uppercase; }
+  .model-name { font-size: 17px; font-weight: 600; color: var(--text-head); margin-bottom: 5px; }
+  .model-desc { font-size: 13px; color: var(--text-dim); line-height: 1.5; }
+
+  /* ── SCORE BARS ── */
+  .score-wrap { margin-top: 4px; }
+  .score-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; font-size: 15px; }
+  .score-label { width: 200px; color: var(--text-dim); flex-shrink: 0; }
+  .score-bar-wrap { flex: 1; height: 7px; background: rgba(255,255,255,0.08); border-radius: 3px; overflow: hidden; }
+  .score-bar { height: 7px; border-radius: 3px; transition: width 0.5s ease; }
+  .score-val { width: 28px; text-align: right; font-weight: 600; font-size: 15px; color: var(--text-head); }
+
+  /* ── NIST ITEMS ── */
+  .nist-item {
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius);
+    margin-bottom: 10px;
+    overflow: hidden;
+    background: var(--card);
+  }
+  .nist-h {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 18px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .nist-h:hover { background: var(--card-hover); }
+  .nist-num {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; font-weight: 700;
+    flex-shrink: 0;
+  }
+  .nist-title { font-size: 16px; font-weight: 600; color: var(--text-head); flex: 1; }
+  .nist-arr { font-size: 13px; color: var(--text-dim); transition: transform 0.2s; }
+  .nist-arr.open { transform: rotate(90deg); }
+  .nist-body {
+    display: none;
+    padding: 0 18px 16px 72px;
+    font-size: 15px;
+    color: var(--text);
+    line-height: 1.7;
+    border-top: 1px solid var(--card-border);
+    padding-top: 14px;
+  }
+  .nist-body.open { display: block; }
+  .nist-body strong { color: var(--text-head); font-weight: 600; }
+
+  /* ── MIGRATION ── */
+  .mig-slider-wrap { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; }
+  .mig-slider-label { font-size: 15px; color: var(--text-dim); white-space: nowrap; }
+  input[type=range] {
+    width: 100%;
+    accent-color: var(--teal);
+    cursor: pointer;
+  }
+
+  .progress-bar-wrap {
+    height: 8px;
+    background: rgba(255,255,255,0.07);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+  .progress-bar {
+    height: 8px;
+    border-radius: 4px;
+    background: linear-gradient(90deg, var(--primary), var(--teal));
+    transition: width 0.5s ease;
+    box-shadow: 0 0 10px var(--teal-glow);
+  }
+
+  .phase-card {
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    margin-bottom: 10px;
+    transition: all 0.3s;
+    background: var(--card);
+  }
+  .phase-card.active {
+    border-color: rgba(34,211,165,0.35);
+    background: rgba(34,211,165,0.07);
+  }
+  .phase-badge {
+    font-size: 12px; font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 20px;
+    float: right;
+    margin-top: 2px;
+  }
+  .phase-name { font-size: 16px; font-weight: 600; color: var(--text-head); margin-bottom: 6px; }
+  .phase-desc { font-size: 14px; color: var(--text-dim); line-height: 1.6; }
+  .phase-card.active .phase-name { color: var(--teal); }
+  .phase-card.active .phase-desc { color: var(--text); }
+
+  /* ── ARCHITECTURE DIAGRAM ── */
+  .diagram-section { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; align-items: start; }
+  .diagram-section > * { min-width: 0; }
+  .diagram-wrap {
+    background: rgba(5,8,18,0.7);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .diagram-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 14px 18px;
+    border-top: 1px solid var(--card-border);
+  }
+  .leg-item { display: flex; align-items: center; gap: 7px; font-size: 13px; color: var(--text-dim); }
+  .leg-dot { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; }
+
+  /* SVG Styles */
+  .zone-rect { fill: transparent; stroke: var(--card-border); stroke-width: 1.5; }
+  .zone-prem { fill: rgba(122, 122, 138, 0.04); stroke: rgba(122,122,138,0.3); }
+  .zone-cloud { fill: rgba(79, 142, 247, 0.04); stroke: rgba(79,142,247,0.25); }
+  .zone-label { font-family: 'Inter', sans-serif; font-size: 10px; font-weight: 600; fill: rgba(255,255,255,0.4); text-transform: uppercase; letter-spacing: 1px; }
+
+  .comp-box {
+    rx: 8;
+    stroke-width: 1.5;
+    cursor: pointer;
+    transition: all 0.25s;
+  }
+  .comp-box:hover { filter: brightness(1.3); }
+  .comp-box.legacy { fill: rgba(122,122,138,0.12); stroke: var(--legacy); }
+  .comp-box.iaas { fill: rgba(34,211,165,0.1); stroke: var(--iaas); }
+  .comp-box.paas { fill: rgba(79,142,247,0.1); stroke: var(--paas); }
+  .comp-box.saas { fill: rgba(245,166,35,0.1); stroke: var(--saas); }
+  .comp-box.security { fill: rgba(240,78,94,0.1); stroke: var(--security); }
+  .comp-box.external { fill: rgba(155,135,245,0.08); stroke: var(--violet); }
+  .comp-box.active-sel { stroke-width: 3; }
+
+  .comp-title { font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 600; fill: #f0f2ff; pointer-events: none; }
+  .comp-sub { font-family: 'Inter', sans-serif; font-size: 11px; fill: rgba(200,202,214,0.7); pointer-events: none; }
+
+  .flow-path { fill: none; stroke-width: 2; opacity: 0.5; }
+  .flow-path.grey { stroke: var(--legacy); stroke-dasharray: 6 4; }
+  .flow-path.teal { stroke: var(--teal); stroke-dasharray: 6 4; }
+  .flow-path.blue { stroke: var(--primary); stroke-dasharray: 6 4; }
+  .flow-path.animated {
+    animation: dash-flow 2s linear infinite;
+    opacity: 1;
+  }
+  @keyframes dash-flow { to { stroke-dashoffset: -20; } }
+
+  .vpn-label { font-family: 'Inter', sans-serif; font-size: 11px; fill: var(--text-dim); }
+
+  /* ── DETAIL PANEL ── */
+  .detail-panel {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius);
+    padding: 22px;
+    min-height: 300px;
+    word-break: break-word;
+  }
+  .detail-empty { text-align: center; padding: 20px 14px; }
+  .detail-empty-icon { font-size: 22px; margin-bottom: 8px; }
+  .detail-empty-title { font-size: 13px; font-weight: 600; color: var(--text-head); margin-bottom: 5px; }
+  .detail-empty-text { font-size: 12px; color: var(--text-dim); line-height: 1.5; }
+  .detail-title { font-size: 14px; font-weight: 700; color: var(--text-head); margin-bottom: 8px; }
+  .detail-badges { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+  .detail-desc { font-size: 12px; color: var(--text); line-height: 1.6; }
+  .detail-hidden { display: none; }
+
+  /* ── ELASTICITY CONTROL ── */
+  .elasticity-wrap { margin-bottom: 20px; }
+  .elasticity-label { font-size: 15px; color: var(--text-dim); margin-bottom: 8px; display: flex; justify-content: space-between; }
+  .metric-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  .metric-item { background: rgba(0,0,0,0.3); border-radius: var(--radius-sm); padding: 14px; text-align: center; }
+  .metric-item .label { font-size: 13px; color: var(--text-dim); display: block; margin-bottom: 5px; }
+  .metric-item .value { font-size: 22px; font-weight: 700; color: var(--teal); transition: color 0.3s; }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center;
+    padding: 20px;
+    font-size: 14px;
+    color: var(--text-dim);
+    border-top: 1px solid var(--card-border);
+    margin-top: 40px;
+  }
+  footer span { color: var(--primary); }
+
+  /* ── DIVIDER ── */
+  .section-divider { margin: 20px 0; height: 1px; background: var(--card-border); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    .diagram-section { grid-template-columns: 1fr; }
+    .row3, .row4 { grid-template-columns: 1fr 1fr; }
+    .model-grid { grid-template-columns: 1fr; }
+    .tab-btn .tab-label { display: none; }
+    header { padding: 0 16px; }
+    .tab-nav { padding: 14px 12px 0; gap: 2px; }
+    .tab-btn { padding: 8px 12px; }
+    .main-wrap { padding: 20px 14px 50px; }
+  }
+  @media (max-width: 600px) {
+    .row2, .row3, .row4 { grid-template-columns: 1fr; }
+    .chip-row { flex-direction: column; }
+  }
+  /* ── SVG INTERACTION STATES ── */
+  #arch-svg g { transition: opacity 0.55s ease, filter 0.55s ease; }
+  .svg-dim  { opacity: 0.15 !important; filter: grayscale(1) !important; }
+  .svg-hi   { filter: drop-shadow(0 0 7px rgba(34,211,165,0.75)) !important; }
+  .svg-pulse-amber { animation: pulseAmber 1.4s ease-in-out infinite; }
+  .svg-pulse-red   { animation: pulseRed   0.9s ease-in-out infinite; }
+  @keyframes pulseAmber { 0%,100%{opacity:1} 50%{opacity:0.4} }
+  @keyframes pulseRed   { 0%,100%{opacity:1} 50%{opacity:0.2} }
+</style>
+</head>
+<body>
+
+<!-- ══════════════ HEADER (logo | tabs | badge) ══════════════ -->
+<header>
+  <div class="logo-wrap">
+    <div class="logo-pulse"></div>
+    <div>
+      <div class="logo-title">Cloud<span>Sim</span> — Nuvem Híbrida</div>
+      <div class="logo-sub">Computação em Nuvem e Big Data · Módulo I · Equipe 3</div>
+    </div>
+  </div>
+  <div class="tab-nav">
+    <button class="tab-btn active" id="tab-cenario" onclick="switchTab('cenario')">
+      <span class="tab-icon">🏢</span><span class="tab-label">Cenário</span>
+    </button>
+    <button class="tab-btn" id="tab-requisitos" onclick="switchTab('requisitos')">
+      <span class="tab-icon">📋</span><span class="tab-label">Requisitos</span>
+    </button>
+    <button class="tab-btn" id="tab-modelos" onclick="switchTab('modelos')">
+      <span class="tab-icon">☁️</span><span class="tab-label">Modelos</span>
+    </button>
+    <button class="tab-btn" id="tab-nist" onclick="switchTab('nist')">
+      <span class="tab-icon">📐</span><span class="tab-label">NIST</span>
+    </button>
+    <button class="tab-btn" id="tab-arquitetura" onclick="switchTab('arquitetura')">
+      <span class="tab-icon">🗺️</span><span class="tab-label">Arquitetura</span>
+    </button>
+    <button class="tab-btn" id="tab-custos" onclick="switchTab('custos')">
+      <span class="tab-icon">💰</span><span class="tab-label">Custos & ROI</span>
+    </button>
+  </div>
+  <div class="header-badge">Cenário 8 — Transportadora</div>
+</header>
+
+
+
+<div class="main-wrap">
+
+  <!-- ══════════ TELA: CENÁRIO ══════════ -->
+  <div class="screen active" id="s-cenario">
+
+    <div class="row3 mb14">
+      <div class="stat-card">
+        <div class="stat-v" style="color:var(--primary)">10</div>
+        <div class="stat-l">Estados operando</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-v" style="color:var(--teal)">24/7</div>
+        <div class="stat-l">Disponibilidade exigida</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-v" style="color:var(--amber)">0</div>
+        <div class="stat-l">Downtime tolerado</div>
+      </div>
+    </div>
+
+    <div class="card mb14">
+      <div class="card-h"><span class="pill pill-blue">Transportadora</span>Perfil da empresa</div>
+      <div class="card-b">
+        <div class="chip-row mb14">
+          <div class="chip"><strong>Médio porte</strong><span>Equipe de TI limitada</span></div>
+          <div class="chip"><strong>On-premise</strong><span>Servidores físicos legados</span></div>
+          <div class="chip"><strong>Logística</strong><span>Frota + pedidos + API</span></div>
+        </div>
+        <p class="body-text">
+          A transportadora opera <strong>rastreamento de frotas em tempo real</strong> e gerenciamento de pedidos de entrega em
+          <strong>10 estados</strong>. O sistema on-premise atual apresenta falhas recorrentes e não suporta a escala necessária.
+          A migração deve ser <strong>gradual e sem interrupção</strong> das operações — qualquer downtime significa perda de pedidos
+          e rastreamento de frota.
+        </p>
+      </div>
+    </div>
+
+    <div class="row2 mb14">
+      <div class="card">
+        <div class="card-h">⚠️ Problema central</div>
+        <div class="card-b">
+          <p class="body-text">
+            O sistema legado <strong>não pode ser desligado durante a migração</strong>. Isso elimina a abordagem
+            "big bang" e obriga uma <strong>estratégia faseada</strong> com coexistência de ambientes on-premise e nuvem.
+          </p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-h">✅ Decisão arquitetural</div>
+        <div class="card-b">
+          <p class="body-text">
+            <strong>Nuvem híbrida</strong> combinando IaaS + PaaS + SaaS, com migração faseada via
+            <strong>Strangler Fig Pattern</strong> em 3 etapas ao longo de 11 meses — sem interrupção de serviço.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-h">🚀 Pilares da Solução</div>
+      <div class="card-b">
+        <div class="row4">
+          <div class="chip" style="text-align:left">
+            <strong style="color:var(--teal)">IaaS</strong>
+            <span>VMs migração graduall.<br>Load Balancer gerenciado.</span>
+          </div>
+          <div class="chip" style="text-align:left">
+            <strong style="color:var(--primary)">PaaS</strong>
+            <span>API Gateway, Fila de eventos, DBaaS gerenciado.</span>
+          </div>
+          <div class="chip" style="text-align:left">
+            <strong style="color:var(--amber)">SaaS</strong>
+            <span>Monitoramento 24/7, Logs auditoria, Mapas GPS.</span>
+          </div>
+          <div class="chip" style="text-align:left">
+            <strong style="color:var(--red)">Segurança</strong>
+            <span>IAM, Firewall + WAF, LGPD, Criptografia AES-256.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ TELA: REQUISITOS ══════════ -->
+  <div class="screen" id="s-requisitos">
+
+    <div class="card mb14">
+      <div class="card-h">📦 Requisitos Funcionais — clique para ver a decisão arquitetural</div>
+      <div class="card-b" style="padding-top:4px;padding-bottom:4px">
+
+        <div class="req-item" onclick="toggleReq('d-rf1', this)">
+          <span class="req-code pill-blue" style="background:rgba(79,142,247,0.2);color:#7cb4ff">RF01</span>
+          <div class="req-main">
+            <div class="req-name">Rastreamento de frotas em tempo real</div>
+            <div class="req-arch">PaaS — Fila de eventos (MQTT) + DBaaS NoSQL</div>
+          </div>
+          <span class="req-arrow">▶</span>
+        </div>
+        <div class="req-detail" id="d-rf1">
+          <div style="margin-bottom:10px;color:var(--text-dim);font-size:15px;line-height:1.7">
+            <strong style="color:var(--text)">O que exige:</strong> cada caminhão transmite posição, velocidade e status a cada 30 segundos. Com 50 veículos em 10 estados, isso gera até <strong>~5.000 eventos/minuto</strong> em dias normais — volume que pode triplicar em picos sazonais (harvests, Black Friday, feriados).
+          </div>
+          <div style="margin-bottom:10px;color:var(--text-dim);font-size:15px;line-height:1.7">
+            <strong style="color:var(--teal)">Decisão arquitetural:</strong> dispositivos GPS transmitem via <strong>MQTT</strong> (protocolo leve, projetado para redes instáveis de rodovias) ao Broker de Eventos PaaS. Um consumidor processa e grava em DBaaS NoSQL — otimizado para séries temporais — com latência garantida <strong>&lt; 5 segundos</strong>.
+          </div>
+          <div style="color:var(--text-dim);font-size:15px;line-height:1.7">
+            <strong style="color:var(--primary)">Por que funciona:</strong> a Fila PaaS nunca perde mensagem mesmo durante scale-up. O API Gateway entrega os dados processados ao painel de controle em tempo real. A equipe de TI não intervém — o sistema escala sozinho.
+          </div>
+        </div>
+
+        <div class="req-item" onclick="toggleReq('d-rf2', this)">
+          <span class="req-code" style="background:rgba(79,142,247,0.2);color:#7cb4ff">RF02</span>
+          <div class="req-main">
+            <div class="req-name">Gerenciamento de pedidos de entrega</div>
+            <div class="req-arch">PaaS — DBaaS PostgreSQL gerenciado</div>
+          </div>
+          <span class="req-arrow">▶</span>
+        </div>
+        <div class="req-detail" id="d-rf2">
+          <div style="margin-bottom:10px;color:var(--text-dim);font-size:15px;line-height:1.7">
+            <strong style="color:var(--text)">O que exige:</strong> cada pedido é uma cadeia de relacionamentos: pedido → itens → destinos → motorista → NF → status. Qualquer inconsistência nesses dados gera problema jurídico — entrega errada, nota fiscal incorreta, responsabilidade sobre carga.
+          </div>
+          <div style="margin-bottom:10px;color:var(--text-dim);font-size:15px;line-height:1.7">
+            <strong style="color:var(--teal)">Decisão arquitetural:</strong> DBaaS PostgreSQL gerenciado (AWS RDS / Azure DB for PostgreSQL) assegura <strong>transações ACID</strong> — jamais haverá pedido criado pela metade. Backups automáticos a cada 5 minutos e réplicas de leitura distribuem consultas de relatório sem afetar o banco transacional.
+          </div>
+          <div style="color:var(--text-dim);font-size:15px;line-height:1.7">
+            <strong style="color:var(--primary)">Por que funciona:</strong> a equipe de TI não gerencia patches, backups nem failover — o provedor cuida de tudo. O SLA do DBaaS gerenciado é <strong>99.99%</strong> de disponibilidade, muito acima do servidor físico legado.
+          </div>
+        </div>
+
+        <div class="req-item" onclick="toggleReq('d-rf3', this)">
+          <span class="req-code" style="background:rgba(79,142,247,0.2);color:#7cb4ff">RF03</span>
+          <div class="req-main">
+            <div class="req-name">Roteirização de entregas</div>
+            <div class="req-arch">PaaS / SaaS — serviço gerenciado de roteirização</div>
+          </div>
+          <span class="req-arrow">▶</span>
+        </div>
+        <div class="req-detail" id="d-rf3">
+          <div style="margin-bottom:10px;color:var(--text-dim);font-size:15px;line-height:1.7">
+            <strong style="color:var(--text)">O que exige:</strong> calcular a rota mais eficiente considerando distância, trânsito em tempo real, janelas de entrega e capacidade do veículo. Recalcular automaticamente se houver desvio por acidente ou tráfego — sem que o motorista precise ligar para a central.
+          </div>
+          <div style="margin-bottom:10px;color:var(--text-dim);font-size:15px;line-height:1.7">
+            <strong style="color:var(--teal)">Decisão arquitetural:</strong> API de roteirização especializada via SaaS (HERE Routing API, Google Maps Platform ou similar). A transportadora paga <strong>por consulta</strong> — sem manter servidores de cálculo. A rota gerada é salva no DBaaS e vinculada ao pedido; o GPS compara posição real × rota planejada e aciona recálculo automático em caso de desvio.
+          </div>
+          <div style="color:var(--text-dim);font-size:15px;line-height:1.7">
+            <strong style="color:var(--primary)">Por que funciona:</strong> a equipe de médio porte não precisa manter nem evoluir um algoritmo complexo de otimização. O custo por consulta é marginal comparado ao custo de combustível economizado com rotas mais eficientes.
+          </div>
+        </div>
+
+        <div class="req-item" onclick="toggleReq('d-rf4', this)">
+          <span class="req-code" style="background:rgba(79,142,247,0.2);color:#7cb4ff">RF04</span>
+          <div class="req-main">
+            <div class="req-name">Integração com sistemas de clientes via API</div>
+            <div class="req-arch">PaaS — API Gateway gerenciado (REST)</div>
+          </div>
+          <span class="req-arrow">▶</span>
+        </div>
+        <div class="req-detail" id="d-rf4">
+          <div style="margin-bottom:10px;color:var(--text-dim);font-size:15px;line-height:1.7">
+            <strong style="color:var(--text)">O que exige:</strong> clientes corporativos (e-commerces, indústrias) precisam integrar seus ERPs ao sistema da transportadora para solicitar coletas, rastrear pedidos e receber notificações — sem acessar o painel manualmente. Qualquer quebra de API interrompe, automaticamente, os processos dos clientes.
+          </div>
+          <div style="margin-bottom:10px;color:var(--text-dim);font-size:15px;line-height:1.7">
+            <strong style="color:var(--teal)">Decisão arquitetural:</strong> API Gateway REST gerenciado com endpoints <strong>versionados (v1, v2)</strong> e autenticação OAuth 2.0 / API Key. Durante os 11 meses de migração, o endpoint público nunca muda — o gateway roteia internamente para legado ou nuvem conforme a fase ativa. Throttling e rate limiting protegem o backend de clientes que disparam requisições em rajada.
+          </div>
+          <div style="color:var(--text-dim);font-size:15px;line-height:1.7">
+            <strong style="color:var(--primary)">Por que funciona:</strong> o cliente B2B não percebe a migração acontecendo. O contrato de API é preservado. Novos clientes podem ser integrados com emissão de credenciais em minutos via console — sem reuniões com equipe de TI.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card mb14">
+      <div class="card-h">🔒 Restrições & Conformidade</div>
+      <div class="card-b" style="padding-top:4px;padding-bottom:4px">
+
+        <div class="req-item" onclick="toggleReq('d-r2', this)">
+          <span class="req-code" style="background:rgba(245,166,35,0.2);color:var(--amber)">R02</span>
+          <div class="req-main">
+            <div class="req-name">Migração gradual sem interrupção</div>
+            <div class="req-arch">Strangler Fig + Canary deploy + Rollback automático</div>
+          </div>
+          <span class="req-arrow">▶</span>
+        </div>
+        <div class="req-detail" id="d-r2">
+          <div style="margin-bottom:10px;color:var(--text-dim);font-size:15px;line-height:1.7">
+            <strong style="color:var(--text)">O problema:</strong> migrações "big bang" (virar a chave num fim de semana) são a maior causa de desastres em TI. Qualquer bug descoberto em produção derruba o sistema inteiro. Para uma transportadora 24/7, isso é inaceitável — uma hora de downtime pode significar perda de rastreamento de toda a frota nacional.
+          </div>
+          <div style="margin-bottom:10px;color:var(--text-dim);font-size:15px;line-height:1.7">
+            <strong style="color:var(--teal)">Como a arquitetura resolve:</strong> o padrão <strong>Strangler Fig</strong> constrói o sistema novo em paralelo ao legado. O Load Balancer começa enviando apenas <strong>10% do tráfego real</strong> para a nuvem. A equipe monitora por semanas; se tudo estiver OK, sobe para 30%, 50%... Em caso de falha, o LB reverte para 100% legado em <strong>segundos</strong> — sem que o usuário final perceba qualquer interrupção.
+          </div>
+          <div style="color:var(--text-dim);font-size:15px;line-height:1.7">
+            <strong style="color:var(--primary)">Resultado:</strong> a empresa mantém o sistema legado funcionando como fallback durante todo o período de 11 meses. O risco de cada fase é limitado ao percentual de tráfego migrado. Nenhum motorista, nenhum cliente e nenhum pedido é afetado durante todo o processo.
+          </div>
+        </div>
+
+        <div class="req-item" onclick="toggleReq('d-cl1', this)">
+          <span class="req-code" style="background:rgba(240,78,94,0.2);color:var(--red)">CL01</span>
+          <div class="req-main">
+            <div class="req-name">LGPD — proteção de dados pessoais</div>
+            <div class="req-arch">Região Brasil + IAM + Audit logs SaaS + AES-256</div>
+          </div>
+          <span class="req-arrow">▶</span>
+        </div>
+        <div class="req-detail" id="d-cl1">
+          <div style="margin-bottom:10px;color:var(--text-dim);font-size:15px;line-height:1.7">
+            <strong style="color:var(--text)">O que exige:</strong> a Lei 13.709/2018 (LGPD) obriga que dados pessoais de motoristas, clientes e destinatários sejam processados com segurança, consentimento e rastreabilidade. Infraestrutura na nuvem não exime a empresa de responsabilidade — a ANPD pode multar em até <strong>2% do faturamento</strong>.
+          </div>
+          <div style="margin-bottom:10px;color:var(--text-dim);font-size:15px;line-height:1.7">
+            <strong style="color:var(--teal)">Como a arquitetura resolve:</strong> provedor configurado exclusivamente nos datacenters brasileiros (<strong>AWS sa-east-1, São Paulo / Azure Brazil South</strong>) — dados jamais saem do território nacional. IAM Zero Trust: cada colaborador acessa somente o módulo que precisa, com autenticação multifator. Audit logs gerados automaticamente com <strong>retenção de 5 anos</strong>. Criptografia AES-256 em repouso e TLS 1.3 em trânsito.
+          </div>
+          <div style="color:var(--text-dim);font-size:15px;line-height:1.7">
+            <strong style="color:var(--primary)">Resultado:</strong> a transportadora consegue responder qualquer fiscalização da ANPD em menos de 72h com logs completos e rastreáveis. O acesso indevido de um funcionário demitido é revogado em menos de 1 minuto via console IAM.
+          </div>
+        </div>
+
+        <div class="req-item" onclick="toggleReq('d-rnf1', this)">
+          <span class="req-code" style="background:rgba(155,135,245,0.2);color:var(--violet)">RNF01</span>
+          <div class="req-main">
+            <div class="req-name">Alta disponibilidade 24/7 com uptime ≥99.9%</div>
+            <div class="req-arch">Multi-zona + Load Balancer + Health checks automáticos</div>
+          </div>
+          <span class="req-arrow">▶</span>
+        </div>
+        <div class="req-detail" id="d-rnf1">
+          <div style="margin-bottom:10px;color:var(--text-dim);font-size:15px;line-height:1.7">
+            <strong style="color:var(--text)">O que significa:</strong> uptime de 99.9% = no máximo <strong>8,7 horas fora do ar por ano</strong>. Para uma transportadora 24/7, uma queda às 3h da manhã impacta diretamente motoristas em rodovias, entregas programadas e clientes aguardando rastreamento.
+          </div>
+          <div style="margin-bottom:10px;color:var(--text-dim);font-size:15px;line-height:1.7">
+            <strong style="color:var(--teal)">Como a arquitetura resolve:</strong> implantação <strong>multi-zona</strong> no provedor — VMs em zonas de disponibilidade fisicamente separadas (fontes de energia e rede distintas). Se uma zona sofre falha de energia ou hardware, a outra assume automaticamente em menos de 30 segundos. O Load Balancer realiza health checks a cada 10 segundos e retira instâncias com problema do pool sem intervenção humana.
+          </div>
+          <div style="color:var(--text-dim);font-size:15px;line-height:1.7">
+            <strong style="color:var(--primary)">Redundância adicional:</strong> nas Fases 1 e 2 da migração, o ambiente on-premise ainda está ativo como fallback completo. Mesmo que toda a nuvem falhasse (evento extremamente improvável), o legado assume. O sistema tem dois ambientes operacionais simultâneos.
+          </div>
+        </div>
+
+        <div class="req-item" onclick="toggleReq('d-rnf2', this)">
+          <span class="req-code" style="background:rgba(155,135,245,0.2);color:var(--violet)">RNF02</span>
+          <div class="req-main">
+            <div class="req-name">Escalabilidade horizontal automática</div>
+            <div class="req-arch">Auto-scaling + Fila de eventos PaaS + Pay-as-you-go</div>
+          </div>
+          <span class="req-arrow">▶</span>
+        </div>
+        <div class="req-detail" id="d-rnf2">
+          <div style="margin-bottom:10px;color:var(--text-dim);font-size:15px;line-height:1.7">
+            <strong style="color:var(--text)">O problema no modelo antigo:</strong> servidor físico tem capacidade fixa. Para suportar o pico de Black Friday, a empresa compraria hardware que fica ocioso <strong>98% do tempo</strong>. Na nuvem, escala horizontal significa adicionar instâncias idênticas em paralelo — sem modificar uma linha de código.
+          </div>
+          <div style="margin-bottom:10px;color:var(--text-dim);font-size:15px;line-height:1.7">
+            <strong style="color:var(--teal)">Como a arquitetura resolve:</strong> Auto-scaling groups monitoram CPU e memória das VMs IaaS. Quando a demanda ultrapassa 70% por 5 minutos, uma nova instância é criada automaticamente em <strong>~90 segundos</strong>. O API Gateway escala sem limite e de forma transparente. A Fila de Eventos PaaS garante que nenhum evento GPS se perca durante os ciclos de scale-up — as mensagens ficam na fila até serem processadas.
+          </div>
+          <div style="color:var(--text-dim);font-size:15px;line-height:1.7">
+            <strong style="color:var(--primary)">Impacto financeiro:</strong> ao fim do pico, instâncias extras são desligadas automaticamente. A empresa paga apenas pelas horas de uso real — não pelo pico potencial. Isso transforma um custo fixo elevado em um custo variável proporcional à operação.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ TELA: MODELOS ══════════ -->
+  <div class="screen" id="s-modelos">
+    <p class="body-text mb20" style="color:var(--text-dim)">
+      Selecione um modelo para ver a análise de adequação ao Cenário 8:
+    </p>
+
+    <div class="model-grid mb14">
+      <div class="model-card chosen" id="mc-hibrida" onclick="selectModel('hibrida')">
+        <div class="model-tag" style="color:var(--teal)">✓ ESCOLHIDO</div>
+        <div class="model-name">Nuvem híbrida</div>
+        <div class="model-desc">On-premise + nuvem pública. Migração gradual possível. Dados críticos controlados localmente.</div>
+      </div>
+      <div class="model-card" id="mc-publica" onclick="selectModel('publica')">
+        <div class="model-tag" style="color:var(--text-dim)">✗ DESCARTADO</div>
+        <div class="model-name">Nuvem pública total</div>
+        <div class="model-desc">Migração completa imediata. Incompatível com a continuidade operacional exigida.</div>
+      </div>
+      <div class="model-card" id="mc-privada" onclick="selectModel('privada')">
+        <div class="model-tag" style="color:var(--text-dim)">✗ DESCARTADO</div>
+        <div class="model-name">Nuvem privada</div>
+        <div class="model-desc">Alto custo de hardware. Sem elasticidade geográfica para cobrir 10 estados.</div>
+      </div>
+      <div class="model-card" id="mc-multi" onclick="selectModel('multi')">
+        <div class="model-tag" style="color:var(--text-dim)">✗ DESCARTADO</div>
+        <div class="model-name">Multi-cloud puro</div>
+        <div class="model-desc">Complexidade alta para equipe de médio porte. Sem benefício proporcional ao custo.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-h" id="md-title">Nuvem híbrida — análise de adequação</div>
+      <div class="card-b">
+        <div class="score-wrap">
+          <div class="score-row">
+            <span class="score-label">Continuidade (R02)</span>
+            <div class="score-bar-wrap"><div class="score-bar" id="sc-cont" style="width:100%;background:var(--teal)"></div></div>
+            <span class="score-val" id="sv-cont">10</span>
+          </div>
+          <div class="score-row">
+            <span class="score-label">Custo-benefício (R04)</span>
+            <div class="score-bar-wrap"><div class="score-bar" id="sc-cust" style="width:80%;background:var(--teal)"></div></div>
+            <span class="score-val" id="sv-cust">8</span>
+          </div>
+          <div class="score-row">
+            <span class="score-label">Escalabilidade (RNF02)</span>
+            <div class="score-bar-wrap"><div class="score-bar" id="sc-esc" style="width:90%;background:var(--teal)"></div></div>
+            <span class="score-val" id="sv-esc">9</span>
+          </div>
+          <div class="score-row">
+            <span class="score-label">Conformidade LGPD</span>
+            <div class="score-bar-wrap"><div class="score-bar" id="sc-lgpd" style="width:90%;background:var(--teal)"></div></div>
+            <span class="score-val" id="sv-lgpd">9</span>
+          </div>
+          <div class="score-row">
+            <span class="score-label">Complexidade operacional</span>
+            <div class="score-bar-wrap"><div class="score-bar" id="sc-comp" style="width:70%;background:var(--teal)"></div></div>
+            <span class="score-val" id="sv-comp">7</span>
+          </div>
+        </div>
+        <div class="section-divider"></div>
+        <p class="body-text" id="md-text">
+          A nuvem híbrida é o único modelo que resolve simultaneamente a restrição de migração gradual (R02) e a necessidade de continuidade 24/7 (RNF01). O on-premise permanece ativo como fallback enquanto os serviços migram progressivamente para a nuvem pública.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ TELA: NIST ══════════ -->
+  <div class="screen" id="s-nist">
+
+    <div class="row3 mb20">
+      <div class="stat-card">
+        <div class="stat-v" style="color:var(--teal)">5/5</div>
+        <div class="stat-l">Pilares atendidos</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-v" style="color:var(--primary)">NIST</div>
+        <div class="stat-l">SP 800-145</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-v" style="color:var(--text-head)">100%</div>
+        <div class="stat-l">Conformidade</div>
+      </div>
+    </div>
+
+    <div class="nist-item">
+      <div class="nist-h" onclick="toggleNist('nb1','na1')">
+        <div class="nist-num" style="background:rgba(79,142,247,0.15);color:var(--primary)">1</div>
+        <span class="nist-title">Autosserviço sob demanda</span>
+        <span class="nist-arr" id="na1">▶</span>
+      </div>
+      <div class="nist-body" id="nb1">
+        <div style="margin-bottom:10px;color:var(--text-dim);font-size:15px;line-height:1.7">
+          <strong style="color:var(--text)">O que é:</strong> em TI tradicional, provisionar um novo servidor levava semanas: compra, entrega, instalação, configuração. Na nuvem, qualquer recurso é provisionado em minutos por qualquer membro autorizado — sem contato com o fornecedor, sem chamado de suporte.
+        </div>
+        <div style="margin-bottom:10px;color:var(--text-dim);font-size:15px;line-height:1.7">
+          <strong style="color:var(--teal)">Na transportadora:</strong> diante de um pico inesperado de GPS (frota dobrada em feriado nacional), a equipe de TI provisiona novas VMs, escala o API Gateway ou aumenta memória do DBaaS diretamente no console do provedor — em menos de 3 minutos, sem aprovação de orçamento imediato, sem abertura de chamado.
+        </div>
+        <div style="color:var(--text-dim);font-size:15px;line-height:1.7">
+          <strong style="color:var(--primary)">Benefício concreto:</strong> o que antes levava 3 semanas (requisição → compra → entrega → instalação) agora leva <strong>3 minutos</strong>. A operação não é prejudicada enquanto aguarda infraestrutura.
+        </div>
+      </div>
+    </div>
+
+    <div class="nist-item">
+      <div class="nist-h" onclick="toggleNist('nb2','na2')">
+        <div class="nist-num" style="background:rgba(34,211,165,0.15);color:var(--teal)">2</div>
+        <span class="nist-title">Acesso amplo à rede</span>
+        <span class="nist-arr" id="na2">▶</span>
+      </div>
+      <div class="nist-body" id="nb2">
+        <div style="margin-bottom:10px;color:var(--text-dim);font-size:15px;line-height:1.7">
+          <strong style="color:var(--text)">O que é:</strong> os serviços são acessíveis por qualquer dispositivo com conexão à internet — smartphone, tablet, servidor corporativo — usando protocolos padronizados (HTTP/HTTPS, MQTT, REST). A localização física do usuário ou do dispositivo não importa.
+        </div>
+        <div style="margin-bottom:10px;color:var(--text-dim);font-size:15px;line-height:1.7">
+          <strong style="color:var(--teal)">Na transportadora:</strong> dispositivos GPS nos caminhões (espalhados por 10 estados, em redes 4G de diferentes operadoras) enviam telemetria via MQTT/HTTPS sem configuração especial de rede. O painel de controle funciona no notebook do gestor logístico em qualquer lugar. Clientes B2B integram seus ERPs via REST sem instalar nenhum software adicional.
+        </div>
+        <div style="color:var(--text-dim);font-size:15px;line-height:1.7">
+          <strong style="color:var(--primary)">Benefício concreto:</strong> operação distribuída nacionalmente sem infraestrutura de rede proprietária. Nenhum link dedicado entre filiais. Nenhuma VPN cliente-servidor para parceiros B2B.
+        </div>
+      </div>
+    </div>
+
+    <div class="nist-item">
+      <div class="nist-h" onclick="toggleNist('nb3','na3')">
+        <div class="nist-num" style="background:rgba(155,135,245,0.15);color:var(--violet)">3</div>
+        <span class="nist-title">Pool de recursos compartilhados</span>
+        <span class="nist-arr" id="na3">▶</span>
+      </div>
+      <div class="nist-body" id="nb3">
+        <div style="margin-bottom:10px;color:var(--text-dim);font-size:15px;line-height:1.7">
+          <strong style="color:var(--text)">O que é:</strong> o provedor mantém um imenso pool de servidores físicos, armazenamento e rede compartilhado (de forma completamente isolada) entre milhares de clientes. A empresa não sabe — nem precisa saber — em qual servidor físico sua aplicação está. O que importa é capacidade disponível na hora certa.
+        </div>
+        <div style="margin-bottom:10px;color:var(--text-dim);font-size:15px;line-height:1.7">
+          <strong style="color:var(--teal)">Na transportadora:</strong> sem nuvem, a empresa dimensionaria servidores para o <em>pior pico imaginável</em> — ficando ociosa 90% do tempo. Com o pool compartilhado, ela usa exatamente o necessário em cada momento. Para LGPD, o pool é restrito à <strong>região brasileira</strong> (AWS sa-east-1 / Azure Brazil South) — nenhum dado ultrapassa as fronteiras nacionais.
+        </div>
+        <div style="color:var(--text-dim);font-size:15px;line-height:1.7">
+          <strong style="color:var(--primary)">Benefício concreto:</strong> fim do superdimensionamento. Os recursos comprados para "o pior caso" viram custo variável sob demanda. Conformidade LGPD garantida pela residência regional dos dados.
+        </div>
+      </div>
+    </div>
+
+    <div class="nist-item">
+      <div class="nist-h" onclick="toggleNist('nb4','na4')">
+        <div class="nist-num" style="background:rgba(240,78,94,0.12);color:var(--red)">4</div>
+        <span class="nist-title">Elasticidade rápida</span>
+        <span class="nist-arr" id="na4">▶</span>
+      </div>
+      <div class="nist-body" id="nb4">
+        <div style="margin-bottom:10px;color:var(--text-dim);font-size:15px;line-height:1.7">
+          <strong style="color:var(--text)">O que é:</strong> a capacidade de recursos de <em>expandir ou contrair automaticamente</em> em resposta à demanda — em minutos, não dias — e que para o usuário a infraestrutura pareça <em>ilimitada</em>. É diferente de escalabilidade: elasticidade implica velocidade e automação.
+        </div>
+        <div style="margin-bottom:10px;color:var(--text-dim);font-size:15px;line-height:1.7">
+          <strong style="color:var(--teal)">Na transportadora:</strong> às 6h da manhã, quando os caminhões saem dos CDs, o volume de eventos GPS dispara. Em datas comerciais (Black Friday, início de colheita), a frota pode dobrar. O Auto-scaling nas VMs e no API Gateway responde automaticamente, sem intervenção humana, em <strong>menos de 2 minutos</strong>. Após o pico, os recursos são liberados e o custo volta ao normal.
+        </div>
+        <div style="color:var(--text-dim);font-size:15px;line-height:1.7">
+          <strong style="color:var(--primary)">Benefício concreto:</strong> a empresa paga apenas pelo que usa nos momentos de pico — não o tempo todo. A variação de custo acompanha a variação de demanda real do negócio.
+        </div>
+      </div>
+    </div>
+
+    <div class="nist-item">
+      <div class="nist-h" onclick="toggleNist('nb5','na5')">
+        <div class="nist-num" style="background:rgba(245,166,35,0.15);color:var(--amber)">5</div>
+        <span class="nist-title">Serviço mensurado</span>
+        <span class="nist-arr" id="na5">▶</span>
+      </div>
+      <div class="nist-body" id="nb5">
+        <div style="margin-bottom:10px;color:var(--text-dim);font-size:15px;line-height:1.7">
+          <strong style="color:var(--text)">O que é:</strong> todo uso de recursos na nuvem é monitorado, controlado e cobrado de forma granular. A empresa tem visibilidade completa de quanto consome e quanto paga, por recurso, por hora, por serviço — sem surpresas na fatura.
+        </div>
+        <div style="margin-bottom:10px;color:var(--text-dim);font-size:15px;line-height:1.7">
+          <strong style="color:var(--teal)">Na transportadora:</strong> modelo pay-as-you-go — VMs cobradas por hora-uso, requisições de API por volume, armazenamento por GB. O SaaS de monitoramento exibe dashboards em tempo real de custo e performance, com alertas quando o gasto mensal ultrapassa o orçamento definido. Logs auditáveis com <strong>retenção de 5 anos</strong> atendem CL03 (LGPD).
+        </div>
+        <div style="color:var(--text-dim);font-size:15px;line-height:1.7">
+          <strong style="color:var(--primary)">Benefício concreto:</strong> fim do "cheque em branco" da infraestrutura física. O gestor de TI sabe exatamente quanto custou <em>cada operação</em> do mês anterior. Forecast financeiro preciso, sem incerteza sobre renovação de hardware.
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══════════ TELA: ARQUITETURA ══════════ -->
+  <div class="screen" id="s-arquitetura">
+
+    <!-- Controle de migração e elasticidade -->
+    <div class="row2 mb14">
+      <div class="card">
+        <div class="card-h">🔄 Fase de Migração</div>
+        <div class="card-b">
+          <div style="display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap">
+            <button class="tab-btn active" id="btn-f1" onclick="setPhase(1)" style="font-size:11px;padding:6px 12px;border-radius:20px">Fase 1 — Extensão</button>
+            <button class="tab-btn" id="btn-f2" onclick="setPhase(2)" style="font-size:11px;padding:6px 12px;border-radius:20px">Fase 2 — Strangler Fig</button>
+            <button class="tab-btn" id="btn-f3" onclick="setPhase(3)" style="font-size:11px;padding:6px 12px;border-radius:20px">Fase 3 — Consolidação</button>
+          </div>
+          <div class="progress-bar-wrap">
+            <div class="progress-bar" id="phase-progress" style="width:5%"></div>
+          </div>
+          <p class="body-text" style="font-size:12px" id="phase-text">
+            <strong>Fase 1 — Extensão:</strong> VPN site-to-site ativa. Nuvem provisionada em paralelo. App server em shadow mode — 0% do tráfego real vai para nuvem. GPS começa a enviar telemetria para a Fila de Eventos PaaS.
+          </p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-h">⚡ Simulação de Elasticidade</div>
+        <div class="card-b">
+          <div class="elasticity-wrap">
+            <div class="elasticity-label">
+              <span>Volume de operação (demanda)</span>
+              <span id="demand-pct">30%</span>
+            </div>
+            <input type="range" id="demand-slider" min="10" max="100" value="30" oninput="updateElasticity(this.value)">
+            <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text-dim);margin-top:4px">
+              <span>Baixo</span><span>Crítico</span>
+            </div>
+          </div>
+          <div class="metric-row">
+            <div class="metric-item">
+              <span class="label">Disponibilidade</span>
+              <span class="value" id="stat-avail">99.9%</span>
+            </div>
+            <div class="metric-item">
+              <span class="label">Latência IoT</span>
+              <span class="value" id="stat-latency">2ms</span>
+            </div>
+          </div>
+          <div style="margin-top:10px;text-align:center">
+            <button onclick="togglePeak()" id="btn-peak" style="font-size:11px;padding:7px 18px;border-radius:20px;border:1px solid var(--card-border);background:var(--card);color:var(--text);cursor:pointer;transition:all 0.2s">
+              ⚡ Simular pico de demanda
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Diagrama + Detalhe -->
+    <div class="diagram-section">
+      <div style="display:block;width:100%">
+        <div class="diagram-wrap">
+          <svg id="arch-svg" viewBox="0 0 760 370" width="100%" style="display:block">
+            <defs>
+              <filter id="glow-effect">
+                <feGaussianBlur stdDeviation="3" result="blur"/>
+                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+              <marker id="arr-grey" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                <path d="M2 1L8 5L2 9" fill="none" stroke="#7a7a8a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </marker>
+              <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                <path d="M2 1L8 5L2 9" fill="none" stroke="#22d3a5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </marker>
+              <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                <path d="M2 1L8 5L2 9" fill="none" stroke="#4f8ef7" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </marker>
+              <marker id="arr-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                <path d="M2 1L8 5L2 9" fill="none" stroke="#9b87f5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </marker>
+            </defs>
+
+            <!-- ══ ZONE: On-premise (left column) ══ -->
+            <rect x="10" y="30" width="175" height="230" rx="14" fill="rgba(122,122,138,0.07)" stroke="rgba(122,122,138,0.3)" stroke-width="1.5"/>
+            <text x="97" y="22" font-family="Inter,sans-serif" font-size="11" font-weight="600" fill="rgba(255,255,255,0.35)" text-anchor="middle" letter-spacing="1">ON-PREMISE</text>
+
+            <!-- ══ ZONE: Nuvem Híbrida (center+right columns) ══ -->
+            <rect x="205" y="30" width="545" height="230" rx="14" fill="rgba(79,142,247,0.05)" stroke="rgba(79,142,247,0.28)" stroke-width="1.5"/>
+            <text x="477" y="22" font-family="Inter,sans-serif" font-size="11" font-weight="600" fill="rgba(79,142,247,0.7)" text-anchor="middle" letter-spacing="1">NUVEM HÍBRIDA — IaaS + PaaS + SaaS</text>
+
+            <!-- ══ ZONE: Clientes Externos (bottom) ══ -->
+            <rect x="205" y="283" width="545" height="78" rx="14" fill="rgba(155,135,245,0.05)" stroke="rgba(155,135,245,0.25)" stroke-width="1.5"/>
+            <text x="477" y="276" font-family="Inter,sans-serif" font-size="11" font-weight="600" fill="rgba(155,135,245,0.7)" text-anchor="middle" letter-spacing="1">CLIENTES EXTERNOS</text>
+
+            <!-- ── VPN Badge ── -->
+            <g id="c-vpn" onclick="showCompDetail('vpn')" style="cursor:pointer">
+              <rect id="r-vpn" x="183" y="112" width="38" height="20" rx="10" fill="rgba(122,122,138,0.25)" stroke="rgba(122,122,138,0.55)" stroke-width="1"/>
+              <text x="202" y="126" font-family="Inter,sans-serif" font-size="9" font-weight="600" fill="rgba(255,255,255,0.5)" text-anchor="middle">VPN</text>
+              <line x1="183" y1="122" x2="163" y2="122" stroke="rgba(122,122,138,0.55)" stroke-width="1.5" stroke-dasharray="4 3"/>
+              <line x1="221" y1="122" x2="237" y2="122" stroke="rgba(122,122,138,0.55)" stroke-width="1.5" stroke-dasharray="4 3"/>
+            </g>
+
+            <!-- ══ ON-PREMISE COMPONENTS ══ -->
+
+            <!-- App Server Legacy -->
+            <g class="arch-comp" id="c-legacy-app" onclick="showCompDetail('legacy-app')" style="cursor:pointer">
+              <rect id="r-legacy-app" x="25" y="50" width="145" height="58" rx="10" fill="rgba(122,122,138,0.12)" stroke="#7a7a8a" stroke-width="1.5"/>
+              <rect x="25" y="50" width="145" height="58" rx="10" fill="transparent" stroke="transparent" class="comp-box legacy" style="fill:none"/>
+              <text x="97" y="76" font-family="Inter,sans-serif" font-size="13" font-weight="600" fill="#f0f2ff" text-anchor="middle">App Server</text>
+              <text x="97" y="95" font-family="Inter,sans-serif" font-size="11" fill="rgba(200,202,214,0.65)" text-anchor="middle">legado on-premise</text>
+            </g>
+
+            <!-- Banco Legado -->
+            <g class="arch-comp" id="c-legacy-db" onclick="showCompDetail('legacy-db')" style="cursor:pointer">
+              <rect id="r-legacy-db" x="25" y="124" width="145" height="58" rx="10" fill="rgba(122,122,138,0.12)" stroke="#7a7a8a" stroke-width="1.5"/>
+              <text x="97" y="150" font-family="Inter,sans-serif" font-size="13" font-weight="600" fill="#f0f2ff" text-anchor="middle">Banco Legado</text>
+              <text x="97" y="169" font-family="Inter,sans-serif" font-size="11" fill="rgba(200,202,214,0.65)" text-anchor="middle">on-premise</text>
+            </g>
+
+            <!-- GPS/IoT Hub -->
+            <g class="arch-comp" id="c-iot" onclick="showCompDetail('iot')" style="cursor:pointer">
+              <rect id="r-iot" x="25" y="198" width="145" height="50" rx="10" fill="rgba(122,122,138,0.12)" stroke="#7a7a8a" stroke-width="1.5"/>
+              <text x="97" y="221" font-family="Inter,sans-serif" font-size="13" font-weight="600" fill="#f0f2ff" text-anchor="middle">GPS / IoT Hub</text>
+              <text x="97" y="238" font-family="Inter,sans-serif" font-size="11" fill="rgba(200,202,214,0.65)" text-anchor="middle">telemetria frota</text>
+            </g>
+
+            <!-- ══ CLOUD COLUMN 1: Load Balancer + VMs ══ -->
+
+            <!-- GPS/IoT → Fila de Eventos (por trás das VMs) -->
+            <path id="flow-iot" d="M 170 223 L 195 223 L 195 153 L 420 153" fill="none" stroke="#22d3a5" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arr-teal)" opacity="0.8">
+              <animate attributeName="stroke-dashoffset" from="0" to="-20" dur="1.8s" repeatCount="indefinite"/>
+            </path>
+
+            <!-- Load Balancer -->
+            <g class="arch-comp" id="c-lb" onclick="showCompDetail('lb')" style="cursor:pointer">
+              <rect id="r-lb" x="237" y="50" width="160" height="58" rx="10" fill="rgba(34,211,165,0.1)" stroke="#22d3a5" stroke-width="1.5"/>
+              <text x="317" y="76" font-family="Inter,sans-serif" font-size="13" font-weight="600" fill="#f0f2ff" text-anchor="middle">Load balancer</text>
+              <text x="317" y="95" font-family="Inter,sans-serif" font-size="11" fill="rgba(200,202,214,0.65)" text-anchor="middle">distribuição tráfego</text>
+            </g>
+
+            <!-- VMs IaaS -->
+            <g class="arch-comp" id="c-vms" onclick="showCompDetail('vms')" style="cursor:pointer">
+              <rect x="237" y="124" width="160" height="58" rx="10" fill="#080c14"/>
+              <rect id="r-vms" x="237" y="124" width="160" height="58" rx="10" fill="rgba(34,211,165,0.1)" stroke="#22d3a5" stroke-width="1.5"/>
+              <text x="317" y="150" font-family="Inter,sans-serif" font-size="13" font-weight="600" fill="#f0f2ff" text-anchor="middle">VMs IaaS</text>
+              <text x="317" y="169" id="vms-sub" font-family="Inter,sans-serif" font-size="11" fill="rgba(200,202,214,0.65)" text-anchor="middle">4 instâncias ativas</text>
+            </g>
+
+            <!-- Extra VMs (peak auto-scale) -->
+            <g id="g-extra-vms" opacity="0" style="transition:opacity 0.4s">
+              <rect x="237" y="194" width="160" height="28" rx="7" fill="rgba(34,211,165,0.07)" stroke="rgba(34,211,165,0.5)" stroke-width="1" stroke-dasharray="5 3"/>
+              <text x="317" y="212" font-family="Inter,sans-serif" font-size="11" fill="#22d3a5" text-anchor="middle">+3 VMs (auto-scale)</text>
+            </g>
+
+            <!-- ══ CLOUD COLUMN 2: API Gateway + Fila de Eventos + DBaaS ══ -->
+
+            <!-- API Gateway -->
+            <g class="arch-comp" id="c-gateway" onclick="showCompDetail('gateway')" style="cursor:pointer">
+              <rect id="r-gateway" x="420" y="50" width="160" height="58" rx="10" fill="rgba(79,142,247,0.1)" stroke="#4f8ef7" stroke-width="1.5"/>
+              <text x="500" y="76" font-family="Inter,sans-serif" font-size="13" font-weight="600" fill="#f0f2ff" text-anchor="middle">API Gateway</text>
+              <text x="500" y="95" font-family="Inter,sans-serif" font-size="11" fill="rgba(200,202,214,0.65)" text-anchor="middle">integrações RF04</text>
+            </g>
+
+            <!-- Fila de Eventos -->
+            <g class="arch-comp" id="c-queue" onclick="showCompDetail('queue')" style="cursor:pointer">
+              <rect id="r-queue" x="420" y="124" width="160" height="58" rx="10" fill="rgba(79,142,247,0.1)" stroke="#4f8ef7" stroke-width="1.5"/>
+              <text x="500" y="150" font-family="Inter,sans-serif" font-size="13" font-weight="600" fill="#f0f2ff" text-anchor="middle">Fila de eventos</text>
+              <text x="500" y="169" font-family="Inter,sans-serif" font-size="11" fill="rgba(200,202,214,0.65)" text-anchor="middle">telemetria RF01</text>
+            </g>
+
+            <!-- DBaaS -->
+            <g class="arch-comp" id="c-db" onclick="showCompDetail('db')" style="cursor:pointer">
+              <rect id="r-db" x="420" y="198" width="160" height="50" rx="10" fill="rgba(155,135,245,0.1)" stroke="#9b87f5" stroke-width="1.5"/>
+              <text x="500" y="221" font-family="Inter,sans-serif" font-size="13" font-weight="600" fill="#f0f2ff" text-anchor="middle">DBaaS</text>
+              <text x="500" y="238" font-family="Inter,sans-serif" font-size="11" fill="rgba(200,202,214,0.65)" text-anchor="middle">PostgreSQL + NoSQL</text>
+            </g>
+
+            <!-- ══ CLOUD COLUMN 3: Monitoramento + IAM/Firewall ══ -->
+
+            <!-- Monitoramento SaaS -->
+            <g class="arch-comp" id="c-saas" onclick="showCompDetail('saas')" style="cursor:pointer">
+              <rect id="r-saas" x="603" y="50" width="135" height="58" rx="10" fill="rgba(245,166,35,0.1)" stroke="#f5a623" stroke-width="1.5"/>
+              <text x="670" y="76" font-family="Inter,sans-serif" font-size="13" font-weight="600" fill="#f0f2ff" text-anchor="middle">Monitoramento</text>
+              <text x="670" y="95" font-family="Inter,sans-serif" font-size="11" fill="rgba(200,202,214,0.65)" text-anchor="middle">SaaS / alertas</text>
+            </g>
+
+            <!-- IAM + Firewall -->
+            <g class="arch-comp" id="c-iam" onclick="showCompDetail('iam')" style="cursor:pointer">
+              <rect id="r-iam" x="603" y="124" width="135" height="58" rx="10" fill="rgba(240,78,94,0.1)" stroke="#f04e5e" stroke-width="1.5"/>
+              <text x="670" y="150" font-family="Inter,sans-serif" font-size="13" font-weight="600" fill="#f0f2ff" text-anchor="middle">IAM + Firewall</text>
+              <text x="670" y="169" font-family="Inter,sans-serif" font-size="11" fill="rgba(200,202,214,0.65)" text-anchor="middle">LGPD / auditoria</text>
+            </g>
+
+            <!-- ══ EXTERNAL CLIENTS ══ -->
+
+            <!-- Sistemas cliente -->
+            <g class="arch-comp" id="c-clients" onclick="showCompDetail('clients')" style="cursor:pointer">
+              <rect id="r-clients" x="237" y="298" width="235" height="52" rx="10" fill="rgba(155,135,245,0.1)" stroke="#9b87f5" stroke-width="1.5"/>
+              <text x="354" y="322" font-family="Inter,sans-serif" font-size="13" font-weight="600" fill="#f0f2ff" text-anchor="middle">Sistemas cliente</text>
+              <text x="354" y="339" font-family="Inter,sans-serif" font-size="11" fill="rgba(200,202,214,0.65)" text-anchor="middle">API REST / RF04</text>
+            </g>
+
+            <!-- App motoristas -->
+            <g class="arch-comp" id="c-drivers" onclick="showCompDetail('drivers')" style="cursor:pointer">
+              <rect id="r-drivers" x="487" y="298" width="235" height="52" rx="10" fill="rgba(155,135,245,0.1)" stroke="#9b87f5" stroke-width="1.5"/>
+              <text x="604" y="322" font-family="Inter,sans-serif" font-size="13" font-weight="600" fill="#f0f2ff" text-anchor="middle">App motoristas</text>
+              <text x="604" y="339" font-family="Inter,sans-serif" font-size="11" fill="rgba(200,202,214,0.65)" text-anchor="middle">rastreamento RF01</text>
+            </g>
+
+            <!-- ══ FLOW ARROWS ══ -->
+
+            <!-- App Server → Load Balancer (via VPN) -->
+            <path id="flow-migr" d="M 170 79 L 237 79" fill="none" stroke="#7a7a8a" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arr-grey)" opacity="0.8">
+              <animate attributeName="stroke-dashoffset" from="0" to="-20" dur="2s" repeatCount="indefinite"/>
+            </path>
+
+            <!-- GPS/IoT → Fila de Eventos (renderizado por trás das VMs acima) -->
+
+            <!-- Load Balancer → API Gateway -->
+            <path d="M 397 79 L 420 79" fill="none" stroke="#22d3a5" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arr-teal)" opacity="0.7">
+              <animate attributeName="stroke-dashoffset" from="0" to="-20" dur="2s" repeatCount="indefinite"/>
+            </path>
+
+            <!-- Load Balancer → VMs -->
+            <line x1="317" y1="108" x2="317" y2="124" stroke="#22d3a5" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arr-teal)" opacity="0.7"/>
+
+            <!-- VMs → Fila de Eventos -->
+            <path id="flow-vms-gw" d="M 397 153 L 420 153" fill="none" stroke="#4f8ef7" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arr-blue)" opacity="0.6"/>
+
+            <!-- API Gateway → Sistemas cliente -->
+            <path id="flow-api" d="M 500 108 L 500 270 L 354 270 L 354 298" fill="none" stroke="#9b87f5" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#arr-violet)" opacity="0.45"/>
+
+            <!-- App motoristas → Fila de Eventos -->
+            <path id="flow-drivers" d="M 604 298 L 604 270 L 500 270 L 500 182" fill="none" stroke="#22d3a5" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#arr-teal)" opacity="0.4"/>
+          </svg>
+
+          <div class="diagram-legend">
+            <div class="leg-item"><div class="leg-dot" style="background:var(--legacy)"></div>On-premise</div>
+            <div class="leg-item"><div class="leg-dot" style="background:var(--iaas)"></div>IaaS</div>
+            <div class="leg-item"><div class="leg-dot" style="background:var(--paas)"></div>PaaS</div>
+            <div class="leg-item"><div class="leg-dot" style="background:var(--saas)"></div>SaaS</div>
+            <div class="leg-item"><div class="leg-dot" style="background:var(--violet)"></div>Externo</div>
+            <div class="leg-item" id="peak-leg" style="display:none"><div class="leg-dot" style="background:var(--teal);outline:1px dashed var(--teal)"></div>Auto-scale</div>
+          </div>
+        </div>
+      </div>
+      <!-- Detail Panel -->
+      <div class="detail-panel">
+        <div id="detail-empty" class="detail-empty">
+          <div class="detail-empty-icon">🖱️</div>
+          <div class="detail-empty-title">Exploração Arquitetural</div>
+          <div class="detail-empty-text">Clique em qualquer componente do diagrama para visualizar a fundamentação técnica e o alinhamento com os requisitos do trabalho.</div>
+        </div>
+        <div id="detail-content" class="detail-hidden">
+          <div class="detail-title" id="d-title">—</div>
+          <div class="detail-badges" id="d-badges"></div>
+          <p class="detail-desc" id="d-desc"></p>
+          <div class="quote-box" id="d-quote"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Migration Timeline below diagram -->
+    <div class="card" style="margin-top:20px">
+      <div class="card-h">📅 Linha do Tempo — 11 meses</div>
+      <div class="card-b">
+        <div class="mig-slider-wrap">
+          <span class="mig-slider-label">Mês 0</span>
+          <input type="range" min="0" max="11" value="0" step="1" id="mig-slider" oninput="updateMigration(this.value)">
+          <span class="mig-slider-label">Mês 11</span>
+        </div>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar" id="mig-bar" style="width:0%"></div>
+        </div>
+        <div class="row3">
+          <div class="phase-card active" id="ph0">
+            <span class="phase-badge" style="background:rgba(34,211,165,0.15);color:var(--teal)">Mês 0–2</span>
+            <div class="phase-name">Fase 1 — Extensão</div>
+            <div class="phase-desc">VPN configurada. VMs provisionadas. App server em shadow mode. Banco com read replica na nuvem.</div>
+          </div>
+          <div class="phase-card" id="ph1">
+            <span class="phase-badge" style="background:rgba(79,142,247,0.15);color:var(--primary)">Mês 3–8</span>
+            <div class="phase-name">Fase 2 — Strangler Fig</div>
+            <div class="phase-desc">Load Balancer ativo. Tráfego migra de 10% → 100%. CDC replica banco em tempo real.</div>
+          </div>
+          <div class="phase-card" id="ph2">
+            <span class="phase-badge" style="background:rgba(155,135,245,0.15);color:var(--violet)">Mês 9–11</span>
+            <div class="phase-name">Fase 3 — Consolidação</div>
+            <div class="phase-desc">100% na nuvem. DBaaS é fonte de verdade. On-premise em standby. Servidores descomissionados.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ TELA: CUSTOS & ROI ══════════ -->
+  <div class="screen" id="s-custos">
+
+    <!-- KPIs de custo -->
+    <div class="row3" style="margin-bottom:20px">
+      <div class="card" style="text-align:center;border-color:rgba(240,78,94,0.35)">
+        <div style="font-size:11px;color:var(--text-dim);letter-spacing:1px;margin-bottom:6px">CUSTO ATUAL — ON-PREMISE</div>
+        <div style="font-size:2.2rem;font-weight:800;color:#f04e5e">R$ 14.000</div>
+        <div style="font-size:12px;color:var(--text-dim);margin-top:4px">por mês</div>
+        <div style="font-size:11px;color:var(--text-dim);margin-top:10px;line-height:1.6">
+          Servidores: R$ 2.500 &bull; Licenças: R$ 1.200<br>
+          Energia: R$ 800 &bull; Manutenção: R$ 1.500<br>
+          Equipe infra dedicada: R$ 8.000
+        </div>
+      </div>
+      <div class="card" style="text-align:center;border-color:rgba(34,211,165,0.35)">
+        <div style="font-size:11px;color:var(--text-dim);letter-spacing:1px;margin-bottom:6px">CUSTO ESTIMADO — NUVEM HÍBRIDA</div>
+        <div style="font-size:2.2rem;font-weight:800;color:var(--teal)">R$ 2.450</div>
+        <div style="font-size:12px;color:var(--text-dim);margin-top:4px">por mês (regime estacionário)</div>
+        <div style="font-size:11px;color:var(--text-dim);margin-top:10px;line-height:1.6">
+          VMs IaaS (2x): R$ 600 &bull; Load Balancer: R$ 200<br>
+          DBaaS: R$ 800 &bull; API Gateway: R$ 300<br>
+          Monitoramento SaaS: R$ 400 &bull; VPN: R$ 150
+        </div>
+      </div>
+      <div class="card" style="text-align:center;border-color:rgba(79,142,247,0.35)">
+        <div style="font-size:11px;color:var(--text-dim);letter-spacing:1px;margin-bottom:6px">ECONOMIA MENSAL PROJETADA</div>
+        <div style="font-size:2.2rem;font-weight:800;color:var(--primary)">R$ 11.550</div>
+        <div style="font-size:12px;color:var(--text-dim);margin-top:4px">redução de ~82%</div>
+        <div style="margin-top:16px">
+          <div style="font-size:11px;color:var(--text-dim);margin-bottom:6px">Payback da migração</div>
+          <div style="font-size:1.6rem;font-weight:700;color:var(--amber)">&lt; 6 meses</div>
+          <div style="font-size:11px;color:var(--text-dim)">após conclusão</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Custo de migração + tabela comparativa -->
+    <div class="row2" style="margin-bottom:20px;gap:20px">
+      <div class="card">
+        <div class="card-h">📊 Comparativo de Custos Totais (36 meses)</div>
+        <div class="card-b">
+          <table style="width:100%;border-collapse:collapse;font-size:13px">
+            <thead>
+              <tr style="border-bottom:1px solid var(--card-border)">
+                <th style="text-align:left;padding:8px 6px;color:var(--text-dim);font-weight:600">Item</th>
+                <th style="text-align:right;padding:8px 6px;color:#f04e5e;font-weight:600">On-premise</th>
+                <th style="text-align:right;padding:8px 6px;color:var(--teal);font-weight:600">Nuvem Híbrida</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr style="border-bottom:1px solid rgba(255,255,255,0.04)">
+                <td style="padding:8px 6px;color:var(--text)">Operação mensal (36 meses)</td>
+                <td style="text-align:right;padding:8px 6px;color:#f04e5e">R$ 504.000</td>
+                <td style="text-align:right;padding:8px 6px;color:var(--teal)">R$ 88.200</td>
+              </tr>
+              <tr style="border-bottom:1px solid rgba(255,255,255,0.04)">
+                <td style="padding:8px 6px;color:var(--text)">Investimento inicial (migração)</td>
+                <td style="text-align:right;padding:8px 6px;color:#f04e5e">—</td>
+                <td style="text-align:right;padding:8px 6px;color:var(--amber)">R$ 60.000</td>
+              </tr>
+              <tr style="border-bottom:1px solid rgba(255,255,255,0.04)">
+                <td style="padding:8px 6px;color:var(--text)">Renovação de hardware</td>
+                <td style="text-align:right;padding:8px 6px;color:#f04e5e">R$ 80.000</td>
+                <td style="text-align:right;padding:8px 6px;color:var(--teal)">—</td>
+              </tr>
+              <tr style="background:rgba(34,211,165,0.05)">
+                <td style="padding:10px 6px;color:var(--text);font-weight:700">TOTAL (3 anos)</td>
+                <td style="text-align:right;padding:10px 6px;color:#f04e5e;font-weight:700">R$ 584.000</td>
+                <td style="text-align:right;padding:10px 6px;color:var(--teal);font-weight:700">R$ 148.200</td>
+              </tr>
+            </tbody>
+          </table>
+          <div style="margin-top:12px;padding:10px;background:rgba(34,211,165,0.08);border-radius:8px;border-left:3px solid var(--teal)">
+            <span style="color:var(--teal);font-weight:700">Economia em 3 anos: R$ 435.800</span>
+            <span style="color:var(--text-dim);font-size:12px"> — redução de 74,6% no TCO</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-h">📈 Investimento de Migração (11 meses)</div>
+        <div class="card-b">
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <span style="color:var(--text-dim);font-size:13px">Consultoria / Implementação</span>
+              <span style="color:var(--text);font-weight:600">R$ 40.000</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <span style="color:var(--text-dim);font-size:13px">Treinamento da equipe</span>
+              <span style="color:var(--text);font-weight:600">R$ 8.000</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <span style="color:var(--text-dim);font-size:13px">Contingência (20%)</span>
+              <span style="color:var(--amber);font-weight:600">R$ 12.000</span>
+            </div>
+            <div style="border-top:1px solid var(--card-border);padding-top:10px;display:flex;justify-content:space-between">
+              <span style="color:var(--text);font-weight:700">Total investimento</span>
+              <span style="color:var(--primary);font-weight:700;font-size:1.1rem">R$ 60.000</span>
+            </div>
+          </div>
+          <div style="margin-top:20px">
+            <div style="font-size:12px;color:var(--text-dim);margin-bottom:8px">Payback period</div>
+            <div style="background:rgba(255,255,255,0.05);border-radius:8px;padding:4px">
+              <div style="background:linear-gradient(90deg,var(--teal),var(--primary));border-radius:6px;height:28px;width:35%;display:flex;align-items:center;padding:0 10px">
+                <span style="font-size:11px;font-weight:700;white-space:nowrap">≈ 5 meses</span>
+              </div>
+            </div>
+            <div style="margin-top:6px;font-size:11px;color:var(--text-dim)">
+              R$ 60.000 &divide; R$ 11.550/mês = 5,2 meses após go-live
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Conclusão -->
+    <div class="card" style="border-color:rgba(79,142,247,0.3)">
+      <div class="card-h">✅ Conclusão — Por que a Nuvem Híbrida é a Decisão Certa</div>
+      <div class="card-b">
+        <div class="row2" style="gap:20px;align-items:start">
+          <div>
+            <div style="font-size:15px;color:var(--text-dim);line-height:1.8;margin-bottom:16px">
+              A análise multidimensional demonstra que a nuvem híbrida com o padrão <strong style="color:var(--teal)">Strangler Fig</strong> é
+              a única abordagem que concilia todos os requisitos da Transportadora: migração gradual sem interrupção,
+              conformidade LGPD, elasticidade para picos de frota e redução de custo operacional de 82%.
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <div style="display:flex;align-items:center;gap:8px">
+                <span style="color:var(--teal);font-size:1.1rem">✓</span>
+                <span style="font-size:15px;color:var(--text)"><strong>Zero downtime</strong> — operação 24/7 garantida durante os 11 meses de transição (RNF01)</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px">
+                <span style="color:var(--teal);font-size:1.1rem">✓</span>
+                <span style="font-size:15px;color:var(--text)"><strong>Rastreamento em tempo real</strong> — Fila PaaS processa telemetria dos 10 estados com latência &lt;5s (RF01)</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px">
+                <span style="color:var(--teal);font-size:1.1rem">✓</span>
+                <span style="font-size:15px;color:var(--text)"><strong>LGPD compliant</strong> — IAM Zero Trust + logs por 5 anos + criptografia em repouso (CL01, CL03)</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px">
+                <span style="color:var(--teal);font-size:1.1rem">✓</span>
+                <span style="font-size:15px;color:var(--text)"><strong>Integração B2B</strong> — API Gateway versionado garante transparência para clientes externos (RF04)</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px">
+                <span style="color:var(--teal);font-size:1.1rem">✓</span>
+                <span style="font-size:15px;color:var(--text)"><strong>TCO 74,6% menor</strong> em 3 anos — retorno em 5 meses, sem capex de renovação de hardware (RF03)</span>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div style="font-size:12px;color:var(--text-dim);margin-bottom:10px">Aderência por requisito</div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <div>
+                <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+                  <span style="font-size:12px;color:var(--text-dim)">Continuidade operacional (RNF01)</span>
+                  <span style="font-size:12px;color:var(--teal)">100%</span>
+                </div>
+                <div style="background:rgba(255,255,255,0.08);border-radius:4px;height:6px">
+                  <div style="background:var(--teal);width:100%;height:6px;border-radius:4px"></div>
+                </div>
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+                  <span style="font-size:12px;color:var(--text-dim)">Migração sem big-bang (R02)</span>
+                  <span style="font-size:12px;color:var(--teal)">100%</span>
+                </div>
+                <div style="background:rgba(255,255,255,0.08);border-radius:4px;height:6px">
+                  <div style="background:var(--teal);width:100%;height:6px;border-radius:4px"></div>
+                </div>
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+                  <span style="font-size:12px;color:var(--text-dim)">Escalabilidade geográfica (RNF02)</span>
+                  <span style="font-size:12px;color:var(--teal)">95%</span>
+                </div>
+                <div style="background:rgba(255,255,255,0.08);border-radius:4px;height:6px">
+                  <div style="background:var(--teal);width:95%;height:6px;border-radius:4px"></div>
+                </div>
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+                  <span style="font-size:12px;color:var(--text-dim)">Redução de custo (RF03)</span>
+                  <span style="font-size:12px;color:var(--primary)">82%</span>
+                </div>
+                <div style="background:rgba(255,255,255,0.08);border-radius:4px;height:6px">
+                  <div style="background:var(--primary);width:82%;height:6px;border-radius:4px"></div>
+                </div>
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+                  <span style="font-size:12px;color:var(--text-dim)">Conformidade LGPD</span>
+                  <span style="font-size:12px;color:var(--teal)">100%</span>
+                </div>
+                <div style="background:rgba(255,255,255,0.08);border-radius:4px;height:6px">
+                  <div style="background:var(--teal);width:100%;height:6px;border-radius:4px"></div>
+                </div>
+              </div>
+            </div>
+            <div style="margin-top:16px;padding:12px;background:rgba(79,142,247,0.08);border-radius:8px;border:1px solid rgba(79,142,247,0.2);text-align:center">
+              <div style="font-size:11px;color:var(--text-dim);margin-bottom:4px">Aderência Média Geral</div>
+              <div style="font-size:1.8rem;font-weight:800;color:var(--primary)">95,4%</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /s-custos -->
+
+
+</div><!-- /main-wrap -->
+
+<footer>
+  AV1 — Computação em Nuvem e Big Data · Módulo I · Cenário 8 — Transportadora ·
+  <span>Equipe 3</span> · Ruan Pereira · Daniel Gomes · Pedro Henrique
+</footer>
+
+<script>
+// ── TAB NAVIGATION ──────────────────────────
+function switchTab(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('s-' + id).classList.add('active');
+  document.getElementById('tab-' + id).classList.add('active');
+}
+
+// ── REQUIREMENTS ACCORDION ──────────────────
+function toggleReq(id, row) {
+  const box = document.getElementById(id);
+  const arr = row.querySelector('.req-arrow');
+  const open = box.classList.toggle('open');
+  arr.classList.toggle('open', open);
+}
+
+// ── NIST ACCORDION ──────────────────────────
+function toggleNist(bid, aid) {
+  const body = document.getElementById(bid);
+  const arr  = document.getElementById(aid);
+  const open = body.classList.toggle('open');
+  arr.classList.toggle('open', open);
+}
+
+// ── MODEL SELECTION ──────────────────────────
+const modelData = {
+  hibrida: {
+    title: 'Nuvem híbrida — análise de adequação',
+    scores: [100, 80, 90, 90, 70],
+    color: 'var(--teal)',
+    text: 'A nuvem híbrida é o único modelo que resolve simultaneamente a restrição de migração gradual (R02) e a necessidade de continuidade 24/7 (RNF01). O on-premise permanece ativo como fallback enquanto os serviços migram progressivamente para a nuvem pública.'
+  },
+  publica: {
+    title: 'Nuvem pública total — por que foi descartada',
+    scores: [20, 90, 100, 80, 95],
+    color: 'var(--red)',
+    text: 'Exigiria migração completa ("big bang"), incompatível com R02 e RNF05. O risco de interrupção das operações é inaceitável. A elasticidade seria máxima, mas o custo de migração e o risco operacional superam os benefícios.'
+  },
+  privada: {
+    title: 'Nuvem privada — por que foi descartada',
+    scores: [60, 20, 30, 90, 40],
+    color: 'var(--red)',
+    text: 'Requer alto investimento em hardware de datacenter próprio, incompatível com o porte médio (R04). Não oferece elasticidade geográfica real para cobrir 10 estados (RNF02). A equipe de TI não tem capacidade para operar uma nuvem privada completa.'
+  },
+  multi: {
+    title: 'Multi-cloud puro — por que foi descartado',
+    scores: [70, 30, 100, 80, 20],
+    color: 'var(--red)',
+    text: 'Complexidade operacional elevada — gerenciar múltiplos provedores exige equipe especializada inexistente no perfil de médio porte (R04). Sem benefício proporcional ao custo de complexidade para este cenário.'
+  }
+};
+
+function selectModel(id) {
+  ['hibrida','publica','privada','multi'].forEach(k => {
+    const card = document.getElementById('mc-' + k);
+    const tag  = card.querySelector('.model-tag');
+    card.classList.remove('chosen','discarded');
+    if (k === id) {
+      card.classList.add(k === 'hibrida' ? 'chosen' : 'discarded');
+      tag.textContent = k === 'hibrida' ? '✓ ESCOLHIDO' : '✗ DESCARTADO';
+      tag.style.color = k === 'hibrida' ? 'var(--teal)' : 'var(--red)';
+    } else {
+      tag.textContent = '✗ DESCARTADO';
+      tag.style.color = 'var(--text-dim)';
+    }
+  });
+  const m = modelData[id];
+  document.getElementById('md-title').textContent = m.title;
+  document.getElementById('md-text').textContent = m.text;
+  const keys = ['cont','cust','esc','lgpd','comp'];
+  keys.forEach((k, i) => {
+    document.getElementById('sc-'+k).style.width = m.scores[i] + '%';
+    document.getElementById('sc-'+k).style.background = m.color;
+    document.getElementById('sv-'+k).textContent = Math.round(m.scores[i]/10);
+  });
+}
+
+// ── MIGRATION SLIDER ──────────────────────────
+function updateMigration(v) {
+  v = parseInt(v);
+  let pct, fi;
+  if (v <= 2) { pct = Math.round(v/2*10); fi = 0; }
+  else if (v <= 8) { pct = Math.round(10 + (v-2)/6*90); fi = 1; }
+  else { pct = 100; fi = 2; }
+  document.getElementById('mig-bar').style.width = pct + '%';
+  ['ph0','ph1','ph2'].forEach((id, i) => {
+    document.getElementById(id).classList.toggle('active', i === fi);
+  });
+  applyPhaseToSVG(fi + 1);
+  // Sync phase buttons
+  ['btn-f1','btn-f2','btn-f3'].forEach((id, i) => {
+    const el = document.getElementById(id);
+    if (el) el.classList.toggle('active', i === fi);
+  });
+}
+
+// ── PHASE CONTROL ──────────────────────────
+const phaseData = {
+  1: {
+    progress: '5%',
+    text: '<strong>Fase 1 — Extensão:</strong> VPN site-to-site ativa. Nuvem provisionada em paralelo. App server em shadow mode — 0% do tráfego real vai para nuvem. GPS começa a enviar telemetria para a Fila de Eventos PaaS.'
+  },
+  2: {
+    progress: '50%',
+    text: '<strong>Fase 2 — Strangler Fig:</strong> Load Balancer distribuindo tráfego entre legado e nuvem. 50% das requisições já processadas pelas VMs IaaS. CDC mantém banco legado e DBaaS sincronizados em tempo real.'
+  },
+  3: {
+    progress: '100%',
+    text: '<strong>Fase 3 — Consolidação:</strong> 100% do tráfego na nuvem. DBaaS é a fonte de verdade. Legado em standby por 30 dias. Servidores físicos serão descomissionados após validação.'
+  }
+};
+
+function setPhase(p) {
+  ['btn-f1','btn-f2','btn-f3'].forEach((id, i) => {
+    document.getElementById(id).classList.toggle('active', i+1 === p);
+  });
+  const d = phaseData[p];
+  document.getElementById('phase-progress').style.width = d.progress;
+  document.getElementById('phase-text').innerHTML = d.text;
+  applyPhaseToSVG(p);
+  // Sync migration slider + progress bar + phase cards
+  const sliderMap = { 1: 1, 2: 5, 3: 11 };
+  const pctMap    = { 1: '5%', 2: '50%', 3: '100%' };
+  const slider = document.getElementById('mig-slider');
+  if (slider) {
+    slider.value = sliderMap[p];
+    document.getElementById('mig-bar').style.width = pctMap[p];
+  }
+  ['ph0','ph1','ph2'].forEach((id, i) => {
+    const el = document.getElementById(id);
+    if (el) el.classList.toggle('active', i+1 === p);
+  });
+}
+
+// ── ELASTICITY SLIDER ──────────────────────────
+let peakOn = false;
+function updateElasticity(val) {
+  val = parseInt(val);
+  document.getElementById('demand-pct').textContent = val + '%';
+  const avail = document.getElementById('stat-avail');
+  const lat   = document.getElementById('stat-latency');
+  if (val < 40) {
+    avail.textContent = '99.9%'; avail.style.color = 'var(--teal)';
+    lat.textContent = '2ms';
+  } else if (val < 80) {
+    avail.textContent = '99.8%'; avail.style.color = 'var(--amber)';
+    lat.textContent = '8ms';
+  } else {
+    avail.textContent = '99.2%'; avail.style.color = 'var(--red)';
+    lat.textContent = '45ms';
+  }
+  // SVG stress feedback
+  const lb       = document.getElementById('c-lb');
+  const queue    = document.getElementById('c-queue');
+  const vms      = document.getElementById('vms-sub');
+  const extraVms = document.getElementById('g-extra-vms');
+  const peakLeg  = document.getElementById('peak-leg');
+  [lb, queue].forEach(el => { if (el) el.classList.remove('svg-pulse-amber', 'svg-pulse-red'); });
+  if (val < 40) {
+    if (vms) vms.textContent = '2 instâncias ativas';
+    if (extraVms) extraVms.style.opacity = '0';
+    if (peakLeg) peakLeg.style.display = 'none';
+  } else if (val < 80) {
+    const n = Math.round(2 + (val - 40) / 40 * 2);
+    if (vms) vms.textContent = n + ' instâncias ativas';
+    [lb, queue].forEach(el => { if (el) el.classList.add('svg-pulse-amber'); });
+    if (extraVms) extraVms.style.opacity = '0';
+    if (peakLeg) peakLeg.style.display = 'none';
+  } else {
+    if (vms) vms.textContent = '5 instâncias ativas';
+    [lb, queue].forEach(el => { if (el) el.classList.add('svg-pulse-red'); });
+    if (extraVms) extraVms.style.opacity = '1';
+    if (peakLeg) peakLeg.style.display = 'flex';
+  }
+}
+
+function togglePeak() {
+  peakOn = !peakOn;
+  const btn = document.getElementById('btn-peak');
+  btn.textContent = peakOn ? '✓ Pico ativo — normalizar' : '⚡ Simular pico de demanda';
+  btn.style.background = peakOn ? 'rgba(34,211,165,0.1)' : 'var(--card)';
+  btn.style.color = peakOn ? 'var(--teal)' : 'var(--text)';
+  btn.style.borderColor = peakOn ? 'rgba(34,211,165,0.4)' : 'var(--card-border)';
+  if (peakOn) {
+    document.getElementById('demand-slider').value = 90;
+    updateElasticity(90);
+    document.getElementById('demand-pct').textContent = '90%';
+  } else {
+    document.getElementById('demand-slider').value = 10;
+    updateElasticity(10);
+    document.getElementById('demand-pct').textContent = '10%';
+  }
+}
+
+// ── SVG PHASE VISUALIZATION ──────────────────────────
+const ALL_COMP_IDS = ['c-legacy-app','c-legacy-db','c-iot','c-vpn','c-lb','c-vms','c-gateway','c-queue','c-db','c-saas','c-iam','c-clients','c-drivers'];
+
+const phaseStates = {
+  1: {
+    hi:  ['c-iot', 'c-vpn', 'c-queue'],
+    dim: ['c-gateway', 'c-db'],
+    normal: ['c-legacy-app', 'c-legacy-db', 'c-lb', 'c-vms', 'c-saas', 'c-iam', 'c-clients', 'c-drivers']
+  },
+  2: {
+    hi:  ['c-lb', 'c-vms', 'c-gateway', 'c-queue', 'c-db'],
+    dim: [],
+    normal: ['c-legacy-app', 'c-legacy-db', 'c-iot', 'c-vpn', 'c-saas', 'c-iam', 'c-clients', 'c-drivers']
+  },
+  3: {
+    hi:  ['c-lb', 'c-vms', 'c-gateway', 'c-queue', 'c-db', 'c-saas', 'c-iam'],
+    dim: ['c-legacy-app', 'c-legacy-db'],
+    normal: ['c-iot', 'c-vpn', 'c-clients', 'c-drivers']
+  }
+};
+
+function applyPhaseToSVG(phase) {
+  const state = phaseStates[phase];
+  if (!state) return;
+  // Reset all
+  ALL_COMP_IDS.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove('svg-dim', 'svg-hi');
+  });
+  state.hi.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.add('svg-hi');
+  });
+  state.dim.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.add('svg-dim');
+  });
+}
+
+// ── COMPONENT DETAIL ──────────────────────────
+const compData = {
+  'legacy-app': {
+    title: 'App Server — Legado',
+    badges: [
+      { text: 'On-premise', cls: 'pill-dim' },
+      { text: 'Strangler Fig Origin', cls: 'pill-amber' }
+    ],
+    desc: 'Ambiente original que hospeda as regras de negócio obsoletas. É o ponto de partida da migração gradual — continua ativo como fallback enquanto o novo ambiente em nuvem é validado. Não pode ser desligado durante a transição (R02).',
+    quote: 'Justificativa: garantir continuidade operacional (RNF01) durante toda a migração faseada, sem risco de perda de pedidos.'
+  },
+  'vpn': {
+    title: 'Túnel VPN Site-to-Site',
+    badges: [
+      { text: 'Infraestrutura', cls: 'pill-dim' },
+      { text: 'Segurança', cls: 'pill-red' },
+      { text: 'Fase 1', cls: 'pill-amber' }
+    ],
+    desc: 'Canal criptografado permanente entre o datacenter on-premise e a VPC na nuvem. Estabelecido na Fase 1 (Mês 0), permite que App Server legado e VMs em nuvem se comuniquem como se estivessem na mesma rede privada. Usa IPSec/IKEv2 com chaves rotacionadas automaticamente.',
+    quote: 'Justificativa: necessário para a migração gradual (R02) — sem VPN, o Strangler Fig não funciona pois o legado e a nuvem precisam trocar dados em tempo real durante os 11 meses de transição.'
+  },
+  'legacy-db': {
+    title: 'Banco de Dados — Legado',
+    badges: [
+      { text: 'On-premise', cls: 'pill-dim' },
+      { text: 'Residência de Dados', cls: 'pill-amber' }
+    ],
+    desc: 'Servidor de banco de dados físico com histórico operacional completo. Atua como fonte de dados durante a Fase 1 e é replicado via CDC (Change Data Capture) para o DBaaS na nuvem durante a Fase 2.',
+    quote: 'Justificativa: assegurar que nenhum dado seja perdido durante o "lift-and-shift" progressivo, com sincronização bidirecional controlada.'
+  },
+  'iot': {
+    title: 'GPS / IoT Hub',
+    badges: [
+      { text: 'BaaS / IoT', cls: 'pill-teal' },
+      { text: 'Acesso Amplo à Rede', cls: 'pill-blue' }
+    ],
+    desc: 'Ponto de coleta de telemetria das frotas nos 10 estados. Dispositivos GPS dos caminhões enviam eventos em tempo real via MQTT diretamente para a Fila de Eventos PaaS na nuvem, sem passar pelo legado.',
+    quote: 'Justificativa: viabiliza o RF01 (rastreamento em tempo real) e o RNF02 (baixa latência) enviando dados diretamente para a fila PaaS, com escalabilidade automática para picos.'
+  },
+  'lb': {
+    title: 'Load Balancer Gerenciado',
+    badges: [
+      { text: 'IaaS', cls: 'pill-teal' },
+      { text: 'Elasticidade Rápida', cls: 'pill-blue' }
+    ],
+    desc: 'Distribui o tráfego entre o App Server legado (on-premise) e as novas VMs na nuvem. Durante a Fase 2, gerencia o percentual de tráfego roteado para cada ambiente — começando em 10% e chegando a 100% na nuvem.',
+    quote: 'Justificativa: atende ao RNF02 (escalabilidade horizontal) e RNF01 (alta disponibilidade), com health checks automáticos e rollback instantâneo em caso de falha.'
+  },
+  'vms': {
+    title: 'VMs IaaS — Instâncias de Migração',
+    badges: [
+      { text: 'IaaS', cls: 'pill-teal' },
+      { text: 'Pool de Recursos', cls: 'pill-blue' }
+    ],
+    desc: 'Máquinas virtuais que hospedam o App Server migrado. Escalam automaticamente de 2 instâncias em carga normal para até 5 no pico. Seguem o padrão Strangler Fig — substituindo progressivamente as funções do servidor legado.',
+    quote: 'Justificativa: necessário para componentes que não podem ser reescritos imediatamente (R01). Auto-scaling garante RNF02 sem custo fixo alto para empresa de médio porte.'
+  },
+  'gateway': {
+    title: 'API Gateway Gerenciado',
+    badges: [
+      { text: 'PaaS', cls: 'pill-blue' },
+      { text: 'Acesso Amplo à Rede', cls: 'pill-violet' }
+    ],
+    desc: 'Ponto único de entrada para clientes externos (RF04). Gerencia autenticação (OAuth 2.0 / API Key), versionamento de endpoints (v1, v2), throttling e rate limiting embutidos. Clientes externos nunca percebem as mudanças internas durante a migração.',
+    quote: 'Justificativa: implementa RF04 (integração B2B) sem necessidade de gerir infraestrutura própria, mantendo o mesmo endpoint durante toda a migração de 11 meses.'
+  },
+  'queue': {
+    title: 'Fila de Eventos (Event Stream PaaS)',
+    badges: [
+      { text: 'PaaS', cls: 'pill-blue' },
+      { text: 'Elasticidade Rápida', cls: 'pill-teal' }
+    ],
+    desc: 'Processa milhares de eventos de telemetria GPS por segundo via MQTT. Atende à escala de rastreamento em 10 estados com elasticidade automática. Desacopla produtores (dispositivos GPS) dos consumidores (sistema de processamento).',
+    quote: 'Justificativa: garante que picos de eventos GPS não derruber o sistema (RNF02). Substitui o modelo de polling legado por event-driven, com latência <5s.'
+  },
+  'saas': {
+    title: 'SaaS — Monitoramento & Observabilidade',
+    badges: [
+      { text: 'SaaS', cls: 'pill-amber' },
+      { text: 'Serviço Mensurado', cls: 'pill-amber' },
+      { text: 'LGPD', cls: 'pill-red' }
+    ],
+    desc: 'Camada transversal para monitoramento 24/7, auditoria de acessos e logs de conformidade LGPD. Inclui alertas em tempo real, rastreamento de uso de recursos e dashboards operacionais. Retenção de logs por 5 anos conforme CL03.',
+    quote: 'Justificativa: atende CL03 (Auditoria por 5 anos) e reduz custos operacionais da equipe interna (R04) — sem servidor dedicado para monitoramento.'
+  },
+  'db': {
+    title: 'DBaaS — Banco de Dados Gerenciado',
+    badges: [
+      { text: 'PaaS', cls: 'pill-blue' },
+      { text: 'Recurso Sob Demanda', cls: 'pill-teal' },
+      { text: 'LGPD', cls: 'pill-red' }
+    ],
+    desc: 'Banco de dados como serviço que substitui progressivamente o banco legado on-premise. Suporta PostgreSQL (dados transacionais de pedidos) e NoSQL (telemetria GPS e logs). Replicado em tempo real via CDC durante a Fase 2, tornando-se fonte de verdade na Fase 3.',
+    quote: 'Justificativa: elimina a gestão de hardware de banco de dados pela equipe interna (RF03 — custo operacional), com backups automáticos, alta disponibilidade nativa e conformidade LGPD para cifração em repouso.'
+  },
+  'iam': {
+    title: 'IAM + Firewall — Segurança & Conformidade',
+    badges: [
+      { text: 'SaaS', cls: 'pill-amber' },
+      { text: 'LGPD', cls: 'pill-red' },
+      { text: 'Zero Trust', cls: 'pill-violet' }
+    ],
+    desc: 'Camada de identidade e controle de acesso que implementa o modelo Zero Trust: nenhum usuário ou serviço possui acesso implícito. Gerencia permissões granulares para desenvolvedores, sistemas legados e APIs externas. O Firewall gerenciado protege todas as sub-redes da VPC com regras de ingress/egress.',
+    quote: 'Justificativa: necessário para conformidade LGPD (CL01 — controle de acesso a dados pessoais dos motoristas) e para auditoria completa de todos os acessos à infraestrutura durante e após a migração.'
+  },
+  'clients': {
+    title: 'Sistemas de Clientes Externos',
+    badges: [
+      { text: 'Externo', cls: 'pill-violet' },
+      { text: 'RF04', cls: 'pill-blue' }
+    ],
+    desc: 'Sistemas dos clientes da transportadora que integram via API REST para consultar status de pedidos, rastreamento de entregas e geração de relatórios. Autenticação via OAuth 2.0 com tokens de curta duração.',
+    quote: 'Justificativa: o API Gateway versionado garante que a migração interna seja transparente para os clientes — zero impacto na integração B2B durante os 11 meses.'
+  },
+  'drivers': {
+    title: 'App Motoristas — Rastreamento GPS',
+    badges: [
+      { text: 'Externo', cls: 'pill-violet' },
+      { text: 'RF01', cls: 'pill-teal' }
+    ],
+    desc: 'Aplicativo mobile dos motoristas da frota que envia eventos de GPS via protocolo MQTT para a Fila de Eventos PaaS. Opera em qualquer dos 10 estados com conectividade via rede celular ou Wi-Fi.',
+    quote: 'Justificativa: protocolo MQTT é nativo para IoT (baixo overhead, funcionamento com baixa largura de banda). NIST Pilar 2 (Acesso Amplo à Rede) garante operação em qualquer região.'
+  }
+};
+
+function showCompDetail(id) {
+  const data = compData[id];
+  if (!data) return;
+
+  // Reset highlights
+  document.querySelectorAll('[id^="r-"]').forEach(r => r.classList.remove('active-sel'));
+  document.getElementById('r-' + id.replace('-', '-')).classList.add('active-sel');
+
+  document.getElementById('detail-empty').style.display = 'none';
+  document.getElementById('detail-content').classList.remove('detail-hidden');
+
+  document.getElementById('d-title').textContent = data.title;
+  document.getElementById('d-desc').textContent = data.desc;
+  document.getElementById('d-quote').textContent = data.quote;
+
+  const badgesEl = document.getElementById('d-badges');
+  badgesEl.innerHTML = '';
+  data.badges.forEach(b => {
+    const span = document.createElement('span');
+    span.className = 'pill ' + b.cls;
+    span.textContent = b.text;
+    badgesEl.appendChild(span);
+  });
+}
+
+// Fix active selection on component rects
+document.addEventListener('DOMContentLoaded', () => {
+  // Map svg rect IDs to comp IDs
+  const mapping = {
+    'r-legacy-app': 'c-legacy-app',
+    'r-legacy-db': 'c-legacy-db',
+    'r-iot': 'c-iot',
+    'r-lb': 'c-lb',
+    'r-vms': 'c-vms',
+    'r-gateway': 'c-gateway',
+    'r-queue': 'c-queue',
+    'r-saas': 'c-saas',
+    'r-db': 'c-db',
+    'r-iam': 'c-iam',
+    'r-clients': 'c-clients',
+    'r-drivers': 'c-drivers',
+  };
+});
+</script>
+</body>
+</html>
